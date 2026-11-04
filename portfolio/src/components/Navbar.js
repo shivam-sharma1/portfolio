@@ -1,104 +1,79 @@
-import React, { useState } from "react";
-import Navbar from "react-bootstrap/Navbar";
-import Nav from "react-bootstrap/Nav";
-import Container from "react-bootstrap/Container";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import { ImBlog } from "react-icons/im";
-import {
-  AiOutlineHome,
-  AiOutlineUser,
-} from "react-icons/ai";
+import { AiOutlineHome, AiOutlineUser } from "react-icons/ai";
 import { RiUserSettingsLine } from "react-icons/ri";
-
 import { CgFileDocument } from "react-icons/cg";
+import { FiCamera } from "react-icons/fi";
+import ThemeToggle from "./fx/ThemeToggle";
+import { SECTION_IDS, scrollToSection, useScrollSpy } from "../utils/nav";
+
+const LINKS = [
+  { id: "home", label: "Home", Icon: AiOutlineHome },
+  { id: "about", label: "About", Icon: AiOutlineUser },
+  { id: "moments", label: "Moments", Icon: FiCamera, desktopOnly: true },
+  { id: "expertise", label: "Expertise", Icon: RiUserSettingsLine },
+  { id: "resume", label: "Resume", Icon: CgFileDocument },
+  { id: "blogs", label: "Blogs", Icon: ImBlog },
+];
 
 function NavBar() {
-  const [expand, updateExpanded] = useState(false);
-  const [navColour, updateNavbar] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const active = useScrollSpy(SECTION_IDS);
+  // The mobile bar has no Moments tab, so that section highlights About.
+  const mobileActive = active === "moments" ? "about" : active;
 
-  function scrollHandler() {
-    if (window.scrollY >= 20) {
-      updateNavbar(true);
-    } else {
-      updateNavbar(false);
-    }
-  }
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY >= 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  window.addEventListener("scroll", scrollHandler);
+  const go = (id) => (event) => {
+    event.preventDefault();
+    scrollToSection(id);
+  };
 
   return (
-    <Navbar
-      expanded={expand}
-      fixed="top"
-      expand="md"
-      className={navColour ? "sticky" : "navbar"}
-    >
-      <Container>
-        <Navbar.Brand href="/" className="d-flex">
+    <>
+      <header className={`topbar${scrolled ? " is-scrolled" : ""}`}>
+        <a href="#home" className="brand" aria-label="Shivam Sharma, back to top" onClick={go("home")}>
           <span className="brand-mark">SS</span>
           <span className="brand-text">Shivam Sharma</span>
-        </Navbar.Brand>
-        <Navbar.Toggle
-          aria-controls="responsive-navbar-nav"
-          onClick={() => {
-            updateExpanded(expand ? false : "expanded");
-          }}
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </Navbar.Toggle>
-        <Navbar.Collapse id="responsive-navbar-nav">
-          <Nav className="ms-auto" defaultActiveKey="#home">
-            <Nav.Item>
-              <Nav.Link as={Link} to="/" onClick={() => updateExpanded(false)}>
-                <AiOutlineHome style={{ marginBottom: "2px" }} /> Home
-              </Nav.Link>
-            </Nav.Item>
+        </a>
 
-            <Nav.Item>
-              <Nav.Link
-                as={Link}
-                to="/about"
-                onClick={() => updateExpanded(false)}
-              >
-                <AiOutlineUser style={{ marginBottom: "2px" }} /> About
-              </Nav.Link>
-            </Nav.Item>
+        <nav className="topbar-links" aria-label="Primary">
+          {LINKS.map(({ id, label, Icon }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              onClick={go(id)}
+              className={`topbar-link${active === id ? " is-active" : ""}`}
+              aria-current={active === id ? "true" : undefined}
+            >
+              <Icon /> {label}
+            </a>
+          ))}
+        </nav>
 
-            <Nav.Item>
-              <Nav.Link
-                as={Link}
-                to="/expertise"
-                onClick={() => updateExpanded(false)}
-              >
-                <RiUserSettingsLine style={{ marginBottom: "2px" }} /> Expertise
-              </Nav.Link>
-            </Nav.Item>
+        <ThemeToggle />
+      </header>
 
-            <Nav.Item>
-              <Nav.Link
-                as={Link}
-                to="/resume"
-                onClick={() => updateExpanded(false)}
-              >
-                <CgFileDocument style={{ marginBottom: "2px" }} /> Resume
-              </Nav.Link>
-            </Nav.Item>
-
-            <Nav.Item>
-              <Nav.Link
-                as={Link}
-                to="/blogs"
-                onClick={() => updateExpanded(false)}
-              >
-                <ImBlog style={{ marginBottom: "2px" }} /> Blogs
-              </Nav.Link>
-            </Nav.Item>
-          </Nav>
-        </Navbar.Collapse>
-      </Container>
-    </Navbar>
+      <nav className="bottom-nav" aria-label="Primary mobile">
+        {LINKS.filter((link) => !link.desktopOnly).map(({ id, label, Icon }) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            onClick={go(id)}
+            className={`bottom-link${mobileActive === id ? " is-active" : ""}`}
+            aria-current={mobileActive === id ? "true" : undefined}
+          >
+            <Icon />
+            <span>{label}</span>
+          </a>
+        ))}
+      </nav>
+    </>
   );
 }
 

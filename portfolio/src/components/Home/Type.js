@@ -13,10 +13,11 @@ function Type() {
           "Cloud-Native Engineering",
           "Performance & Scalability",
           "AI-Augmented Delivery",
+          "Coffee -> Code -> Production",
         ],
         autoStart: true,
         loop: true,
-        deleteSpeed: 50,
+        deleteSpeed: 40,
       }}
     />
   );

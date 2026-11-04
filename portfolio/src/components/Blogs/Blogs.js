@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Container, Row, Col } from "react-bootstrap";
-import Particle from "../Particle";
 import BlogSidebar from "./BlogSidebar";
 import BlogContent from "./BlogContent";
 import { getBlogBootstrap, getBlogBySlug } from "../../services/api";
@@ -8,27 +7,14 @@ import { getBlogBootstrap, getBlogBySlug } from "../../services/api";
 function Blogs() {
   const [categories, setCategories] = useState({});
   const [activeSlug, setActiveSlug] = useState("");
-<<<<<<< Updated upstream
-=======
   const [activeBlog, setActiveBlog] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadingBlog, setLoadingBlog] = useState(false);
->>>>>>> Stashed changes
   const [error, setError] = useState("");
   const blogCacheRef = useRef({});
 
   useEffect(() => {
     let active = true;
-<<<<<<< Updated upstream
-    getBlogCategories()
-      .then((data) => {
-        if (!active) return;
-        setCategories(data);
-        // Auto-select the first available blog.
-        const firstCategory = Object.keys(data)[0];
-        if (firstCategory && data[firstCategory][0]) {
-          setActiveSlug(data[firstCategory][0].slug);
-=======
 
     setLoading(true);
     setError("");
@@ -49,17 +35,16 @@ function Blogs() {
         } else {
           setActiveSlug("");
           blogCacheRef.current = {};
->>>>>>> Stashed changes
         }
       })
-      .catch(() => active && setError("Could not load blogs."));
+      .catch(() => active && setError("Could not load blogs."))
+      .finally(() => active && setLoading(false));
+
     return () => {
       active = false;
     };
   }, []);
 
-<<<<<<< Updated upstream
-=======
   useEffect(() => {
     let active = true;
 
@@ -125,37 +110,19 @@ function Blogs() {
     </Row>
   );
 
->>>>>>> Stashed changes
   return (
     <Container fluid className="blog-section">
-      <Particle />
       <Container>
-        <h1 className="project-heading">
+        <h2 className="project-heading">
           My <strong className="purple">Blogs</strong>
-        </h1>
-        <p style={{ color: "white" }}>Thoughts on science, technology and more.</p>
+        </h2>
+        <p className="blog-tagline">Thoughts on science, technology and more.</p>
 
-<<<<<<< Updated upstream
-        {error && <p style={{ color: "white" }}>{error}</p>}
-
-        <Row className="blog-layout">
-          <Col md={3} className="blog-sidebar-col">
-            <BlogSidebar
-              categories={categories}
-              activeSlug={activeSlug}
-              onSelect={setActiveSlug}
-            />
-          </Col>
-          <Col md={9} className="blog-content-col">
-            <BlogContent slug={activeSlug} />
-          </Col>
-        </Row>
-=======
-        {error && !loading && <p style={{ color: "white" }}>{error}</p>}
+        {error && !loading && <p className="blog-tagline">{error}</p>}
         {loading && !error && renderInitialSkeleton()}
 
         {!loading && !error && !hasBlogs && (
-          <p style={{ color: "white" }}>No blogs published yet.</p>
+          <p className="blog-tagline">No blogs published yet.</p>
         )}
 
         {!loading && hasBlogs && (
@@ -177,7 +144,6 @@ function Blogs() {
             </Col>
           </Row>
         )}
->>>>>>> Stashed changes
       </Container>
     </Container>
   );

@@ -22,7 +22,10 @@ function FloatingInquiry() {
   return (
     <>
       <Button className="floating-inquiry-btn" onClick={() => setShow(true)}>
-        Raise Inquiry
+        <span className="fi-emoji" aria-hidden="true">
+          💌
+        </span>
+        <span className="fi-label">Raise Inquiry</span>
       </Button>
       <Modal
         show={show}

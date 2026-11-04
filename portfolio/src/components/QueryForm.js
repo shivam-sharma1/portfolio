@@ -3,6 +3,7 @@ import { Container, Row, Col } from "react-bootstrap";
 import Select from "react-select";
 import { postQuery } from "../services/api";
 import { countryPhoneOptions } from "../data/countryPhoneOptions";
+import { fireConfetti } from "../utils/fx";
 
 /**
  * Project inquiry form used in the floating inquiry modal.
@@ -125,6 +126,7 @@ function QueryForm({ embedded = false, onSubmitted }) {
         message: "",
       });
       setStatus({ type: "success", text: "Thanks! Your message has been sent." });
+      fireConfetti(90);
       if (onSubmitted) {
         onSubmitted();
       }

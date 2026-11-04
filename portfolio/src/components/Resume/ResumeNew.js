@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Container, Row, Col } from "react-bootstrap";
 import Button from "react-bootstrap/Button";
-import Particle from "../Particle";
 import pdf from "../../Assets/../Assets/Shivam Sharma - Gen.pdf";
 import { AiOutlineDownload } from "react-icons/ai";
 import { Document, Page, pdfjs } from "react-pdf";
@@ -49,13 +48,12 @@ function ResumeNew() {
 
   return (
     <Container fluid className="resume-section">
-      <Particle />
       <Container>
         <Row className="justify-content-center">
           <Col lg={10}>
             <div className="resume-hero">
               <p className="services-eyebrow">Resume</p>
-              <h1 className="project-heading">Professional Experience and Background</h1>
+              <h2 className="project-heading">Professional Experience and Background</h2>
               <p className="services-intro resume-intro">
                 A consolidated view of experience, technical background, and delivery-focused engineering work.
               </p>

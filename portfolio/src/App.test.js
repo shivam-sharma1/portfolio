@@ -1,19 +1,11 @@
-<<<<<<< Updated upstream
-import { render, screen } from '@testing-library/react';
-import App from './App';
-
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
-=======
 import { fireEvent, render, screen } from '@testing-library/react';
 import ResumeNew from './components/Resume/ResumeNew';
 import QueryForm from './components/QueryForm';
 import Blogs from './components/Blogs/Blogs';
+import Moments from './components/Moments/Moments';
+import Journey from './components/About/Journey';
 import { getBlogBootstrap, getBlogBySlug, postQuery } from './services/api';
 
-jest.mock('./components/Particle', () => () => <div data-testid="particle" />);
 jest.mock('./components/Blogs/Comments', () => () => <div>Comments</div>);
 jest.mock('./services/api', () => ({
   getBlogBootstrap: jest.fn(),
@@ -36,8 +28,7 @@ test('inquiry form updates budget options when currency is changed', () => {
   const currencySelect = screen.getByRole('combobox', { name: /currency/i });
   fireEvent.change(currencySelect, { target: { value: 'INR' } });
 
-  const budgetSelect = screen.getByRole('combobox', { name: /budget/i });
-
+  expect(screen.getByRole('combobox', { name: /budget/i })).toBeInTheDocument();
   expect(screen.getByRole('option', { name: /under ₹5,00,000/i })).toBeInTheDocument();
   expect(screen.queryByRole('option', { name: /under \$5,000/i })).not.toBeInTheDocument();
 });
@@ -76,7 +67,7 @@ test('inquiry form renders optional mobile fields and still allows submission wi
   );
 });
 
-test('blogs page selects the first available blog after loading categories', async () => {
+test('blogs page selects the first available blog from the bootstrap response', async () => {
   getBlogBootstrap.mockResolvedValue({
     categories: {
       Engineering: [{ title: 'First Engineering Post', slug: 'first-engineering-post' }],
@@ -105,5 +96,40 @@ test('blogs page shows a loader before bootstrap data arrives', () => {
   render(<Blogs />);
 
   expect(screen.getByLabelText(/loading blogs/i)).toBeInTheDocument();
->>>>>>> Stashed changes
+});
+
+test('journey lists every stop in order and marks BMW as the current one', () => {
+  render(<Journey />);
+
+  const orgs = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
+  expect(orgs.slice(0, 4)).toEqual([
+    'Jaypee University of Engineering and Technology',
+    'alphastream.ai',
+    'Mercedes-Benz Research and Development India',
+    'BMW Techworks India',
+  ]);
+  expect(screen.getAllByText(/you are here/i)).toHaveLength(1);
+  expect(screen.getByText(/May 2025 – Present/)).toBeInTheDocument();
+});
+
+test('moments cards never show the same photo twice and keep each photo\'s own caption', () => {
+  render(<Moments />);
+
+  const shownPhotos = () =>
+    Array.from(document.querySelectorAll('.pc-img.is-in')).map((img) => img.getAttribute('src'));
+
+  const before = shownPhotos();
+  expect(before.length).toBeGreaterThan(1);
+  expect(new Set(before).size).toBe(before.length);
+
+  const cards = screen.getAllByRole('button', { name: /tap to change the photo/i });
+  expect(cards[0]).toHaveTextContent(/mid-thought/i);
+
+  fireEvent.click(cards[0]);
+
+  const after = shownPhotos();
+  expect(new Set(after).size).toBe(after.length);
+  expect(after).not.toEqual(before);
+  expect(cards[0]).not.toHaveTextContent(/mid-thought/i);
+  expect(cards[0]).toHaveTextContent(/natural habitat/i);
 });
