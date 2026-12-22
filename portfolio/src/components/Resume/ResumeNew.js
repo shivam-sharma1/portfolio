@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Container, Row, Col } from "react-bootstrap";
-import Button from "react-bootstrap/Button";
-import pdf from "../../Assets/../Assets/Shivam Sharma - Gen.pdf";
-import { AiOutlineDownload } from "react-icons/ai";
+import { FiDownload } from "react-icons/fi";
+import pdf from "../../Assets/Shivam Sharma - Gen.pdf";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/esm/Page/AnnotationLayer.css";
 pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
@@ -44,53 +42,30 @@ function ResumeNew() {
     setNumPages(nextNumPages);
   };
 
-  const pageWidth = width > 1200 ? 900 : width > 992 ? 820 : width > 768 ? 680 : Math.max(width - 48, 280);
+  const pageWidth = Math.min(860, Math.max(width - 80, 260));
 
   return (
-    <Container fluid className="resume-section">
-      <Container>
-        <Row className="justify-content-center">
-          <Col lg={10}>
-            <div className="resume-hero">
-              <p className="services-eyebrow">Resume</p>
-              <h2 className="project-heading">Professional Experience and Background</h2>
-              <p className="services-intro resume-intro">
-                A consolidated view of experience, technical background, and delivery-focused engineering work.
-              </p>
-              <Button
-                as="a"
-                variant="primary"
-                href={pdf}
-                download="Shivam Sharma.pdf"
-                onClick={handleDownload}
-                className="resume-download-btn"
-              >
-                <AiOutlineDownload />
-                &nbsp;Download Resume
-              </Button>
-            </div>
-          </Col>
-        </Row>
+    <div className="resume">
+      <a
+        role="button"
+        className="btn btn-primary"
+        href={pdf}
+        download="Shivam Sharma.pdf"
+        onClick={handleDownload}
+      >
+        <FiDownload aria-hidden="true" /> Download Resume
+      </a>
 
-        <Row className="resume-viewer-row justify-content-center">
-          <Col lg={10}>
-            <div className="resume-document-shell">
-              <Document
-                file={pdf}
-                onLoadSuccess={handleLoadSuccess}
-                className="resume-document"
-              >
-                {Array.from(new Array(numPages), (_, index) => (
-                  <div className="resume-page-wrap" key={`resume-page-${index + 1}`}>
-                    <Page pageNumber={index + 1} width={pageWidth} />
-                  </div>
-                ))}
-              </Document>
+      <div className="resume-viewer">
+        <Document file={pdf} onLoadSuccess={handleLoadSuccess} className="resume-document">
+          {Array.from(new Array(numPages), (_, index) => (
+            <div className="resume-page" key={`resume-page-${index + 1}`}>
+              <Page pageNumber={index + 1} width={pageWidth} />
             </div>
-          </Col>
-        </Row>
-      </Container>
-    </Container>
+          ))}
+        </Document>
+      </div>
+    </div>
   );
 }
 

@@ -1,59 +1,55 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 
-const prefersReducedMotion = () =>
+const reduced = () =>
   window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function ExpertiseSlider({ items }) {
   const track = useRef(null);
   const drag = useRef(null);
   const frame = useRef(0);
-  const [active, setActive] = useState(0);
+  const [state, setState] = useState({ index: 0, progress: 0, atStart: true, atEnd: false });
   const [dragging, setDragging] = useState(false);
+
+  const step = useCallback(() => {
+    const node = track.current;
+    const first = node && node.children[0];
+    if (!first) return 1;
+    const second = node.children[1];
+    return second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
+  }, []);
 
   const measure = useCallback(() => {
     frame.current = 0;
     const node = track.current;
     if (!node) return;
-    const center = node.scrollLeft + node.clientWidth / 2;
-    let best = 0;
-    let bestDistance = Infinity;
-    Array.from(node.children).forEach((slide, i) => {
-      const distance = Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - center);
-      if (distance < bestDistance) {
-        best = i;
-        bestDistance = distance;
-      }
+    const max = node.scrollWidth - node.clientWidth;
+    setState({
+      index: Math.round(node.scrollLeft / step()),
+      progress: max > 0 ? node.scrollLeft / max : 1,
+      atStart: node.scrollLeft <= 2,
+      atEnd: node.scrollLeft >= max - 2,
     });
-    setActive(best);
-  }, []);
+  }, [step]);
 
   const schedule = useCallback(() => {
     if (!frame.current) frame.current = requestAnimationFrame(measure);
   }, [measure]);
 
   useEffect(() => {
+    measure();
     window.addEventListener("resize", schedule);
     return () => {
       if (frame.current) cancelAnimationFrame(frame.current);
       window.removeEventListener("resize", schedule);
     };
-  }, [schedule]);
+  }, [measure, schedule]);
 
-  const goTo = useCallback(
-    (index) => {
-      const node = track.current;
-      const slide = node && node.children[Math.max(0, Math.min(items.length - 1, index))];
-      if (!slide) return;
-      node.scrollTo({
-        left: slide.offsetLeft - (node.clientWidth - slide.offsetWidth) / 2,
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
-    },
-    [items.length]
-  );
+  const scrollByCard = (direction) => {
+    track.current.scrollBy({ left: direction * step(), behavior: reduced() ? "auto" : "smooth" });
+  };
 
-  // Mouse drag only: touch devices already swipe natively.
+  // Mouse drag only: touch screens already swipe natively.
   const onPointerDown = (event) => {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     drag.current = { x: event.clientX, left: track.current.scrollLeft };
@@ -69,42 +65,47 @@ function ExpertiseSlider({ items }) {
     if (!drag.current) return;
     drag.current = null;
     setDragging(false);
-    goTo(active);
+    const node = track.current;
+    node.scrollTo({
+      left: Math.round(node.scrollLeft / step()) * step(),
+      behavior: reduced() ? "auto" : "smooth",
+    });
   };
 
   const onKeyDown = (event) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      goTo(active + 1);
+      scrollByCard(1);
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      goTo(active - 1);
+      scrollByCard(-1);
     }
   };
 
+  const shown = Math.min(items.length, state.index + 1);
+
   return (
     <div className="xs" role="region" aria-roledescription="carousel" aria-label="Areas of expertise">
-      <div className="xs-controls">
-        <span className="xs-counter" aria-live="polite">
-          <b>{String(active + 1).padStart(2, "0")}</b> / {String(items.length).padStart(2, "0")}
-        </span>
-        <span className="handwritten xs-hint">swipe or drag →</span>
+      <div className="xs-head">
+        <p className="xs-count" aria-live="polite">
+          <b>{String(shown).padStart(2, "0")}</b> / {String(items.length).padStart(2, "0")}
+        </p>
         <div className="xs-arrows">
           <button
             type="button"
-            className="xs-arrow"
-            onClick={() => goTo(active - 1)}
-            disabled={active === 0}
-            aria-label="Previous slide"
+            className="icon-btn"
+            onClick={() => scrollByCard(-1)}
+            disabled={state.atStart}
+            aria-label="Previous"
           >
             <FiArrowLeft />
           </button>
           <button
             type="button"
-            className="xs-arrow"
-            onClick={() => goTo(active + 1)}
-            disabled={active === items.length - 1}
-            aria-label="Next slide"
+            className="icon-btn"
+            onClick={() => scrollByCard(1)}
+            disabled={state.atEnd}
+            aria-label="Next"
           >
             <FiArrowRight />
           </button>
@@ -126,38 +127,19 @@ function ExpertiseSlider({ items }) {
         {items.map((item, index) => (
           <article
             key={item.title}
-            className={`xs-slide${index === active ? " is-active" : ""}`}
-            style={{ "--c": item.color }}
+            className="xs-slide"
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${items.length}`}
           >
-            <div className="xs-art">
-              <span className="xs-num" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span className="xs-emoji" aria-hidden="true">
-                {item.icon}
-              </span>
-            </div>
-            <div className="xs-body">
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </div>
+            <span className="xs-index">{String(index + 1).padStart(2, "0")}</span>
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
           </article>
         ))}
       </div>
 
-      <div className="xs-dots">
-        {items.map((item, index) => (
-          <button
-            key={item.title}
-            type="button"
-            className={`xs-dot${index === active ? " is-active" : ""}`}
-            onClick={() => goTo(index)}
-            aria-label={`Go to ${item.title}`}
-            aria-current={index === active ? "true" : undefined}
-          />
-        ))}
+      <div className="xs-progress" aria-hidden="true">
+        <span style={{ transform: `scaleX(${Math.max(0.08, state.progress)})` }} />
       </div>
     </div>
   );

@@ -64,7 +64,7 @@ function Comments({ blogId }) {
 
   return (
     <section className="blog-comments">
-      <h3 className="purple">Comments ({comments.length})</h3>
+      <h3 className="block-title">Comments ({comments.length})</h3>
 
       <form className="blog-comment-form" onSubmit={handleSubmit}>
         <div className="blog-form-row">

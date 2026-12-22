@@ -9,7 +9,7 @@ function BlogSidebar({ categories, activeSlug, onSelect }) {
 
   return (
     <nav className="blog-sidebar">
-      <h3 className="blog-sidebar-heading purple">Topics</h3>
+      <h3 className="blog-sidebar-heading">Topics</h3>
       {categoryNames.length === 0 && (
         <p className="blog-sidebar-empty">No topics yet.</p>
       )}

@@ -21,7 +21,7 @@ function BlogContent({ slug, blog, loading, error }) {
   if (!slug) {
     return (
       <div className="blog-content blog-placeholder">
-        <h2 className="purple">Select a blog to start reading</h2>
+        <h3>Select a blog to start reading</h3>
         <p>Pick a topic and a title from the panel on the left.</p>
       </div>
     );
@@ -29,13 +29,13 @@ function BlogContent({ slug, blog, loading, error }) {
 
   if (loading) {
     return (
-      <div className="blog-content blog-skeleton-card" aria-label="Loading blog content">
-        <div className="blog-skeleton-line blog-skeleton-chip" />
-        <div className="blog-skeleton-line blog-skeleton-title" />
-        <div className="blog-skeleton-line blog-skeleton-meta" />
-        <div className="blog-skeleton-block" />
-        <div className="blog-skeleton-line" />
-        <div className="blog-skeleton-line blog-skeleton-line-short" />
+      <div className="blog-content skeleton-card" aria-label="Loading blog content">
+        <div className="skeleton-line skeleton-chip" />
+        <div className="skeleton-line skeleton-title" />
+        <div className="skeleton-line skeleton-meta" />
+        <div className="skeleton-block" />
+        <div className="skeleton-line" />
+        <div className="skeleton-line skeleton-short" />
       </div>
     );
   }
@@ -50,8 +50,8 @@ function BlogContent({ slug, blog, loading, error }) {
   return (
     <article className="blog-content">
       <header className="blog-content-header">
-        <span className="blog-content-category purple">{blog.category}</span>
-        <h1 className="blog-content-title">{blog.title}</h1>
+        <span className="blog-content-category">{blog.category}</span>
+        <h3 className="blog-content-title">{blog.title}</h3>
         <p className="blog-content-meta">
           By {blog.author} · {formatDate(blog.createdAt)}
         </p>

@@ -1,79 +1,108 @@
 import React, { useEffect, useState } from "react";
-import { ImBlog } from "react-icons/im";
-import { AiOutlineHome, AiOutlineUser } from "react-icons/ai";
-import { RiUserSettingsLine } from "react-icons/ri";
-import { CgFileDocument } from "react-icons/cg";
-import { FiCamera } from "react-icons/fi";
 import ThemeToggle from "./fx/ThemeToggle";
 import { SECTION_IDS, scrollToSection, useScrollSpy } from "../utils/nav";
 
 const LINKS = [
-  { id: "home", label: "Home", Icon: AiOutlineHome },
-  { id: "about", label: "About", Icon: AiOutlineUser },
-  { id: "moments", label: "Moments", Icon: FiCamera, desktopOnly: true },
-  { id: "expertise", label: "Expertise", Icon: RiUserSettingsLine },
-  { id: "resume", label: "Resume", Icon: CgFileDocument },
-  { id: "blogs", label: "Blogs", Icon: ImBlog },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "expertise", label: "Expertise" },
+  { id: "moments", label: "Beyond work" },
+  { id: "resume", label: "Résumé" },
+  { id: "blogs", label: "Blog" },
 ];
 
 function NavBar() {
   const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
   const active = useScrollSpy(SECTION_IDS);
-  // The mobile bar has no Moments tab, so that section highlights About.
-  const mobileActive = active === "moments" ? "about" : active;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY >= 20);
+    const onScroll = () => setScrolled(window.scrollY >= 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const go = (id) => (event) => {
     event.preventDefault();
+    setOpen(false);
     scrollToSection(id);
   };
 
   return (
-    <>
-      <header className={`topbar${scrolled ? " is-scrolled" : ""}`}>
-        <a href="#home" className="brand" aria-label="Shivam Sharma, back to top" onClick={go("home")}>
+    <header className={`nav${scrolled || open ? " is-solid" : ""}`}>
+      <div className="wrap nav-inner">
+        <a href="#home" className="brand" onClick={go("home")} aria-label="Shivam Sharma, back to top">
           <span className="brand-mark">SS</span>
-          <span className="brand-text">Shivam Sharma</span>
+          <span className="brand-name">Shivam Sharma</span>
         </a>
 
-        <nav className="topbar-links" aria-label="Primary">
-          {LINKS.map(({ id, label, Icon }) => (
+        <nav className="nav-links" aria-label="Primary">
+          {LINKS.map(({ id, label }) => (
             <a
               key={id}
               href={`#${id}`}
               onClick={go(id)}
-              className={`topbar-link${active === id ? " is-active" : ""}`}
+              className={`nav-link${active === id ? " is-active" : ""}`}
               aria-current={active === id ? "true" : undefined}
             >
-              <Icon /> {label}
+              {label}
             </a>
           ))}
         </nav>
 
-        <ThemeToggle />
-      </header>
-
-      <nav className="bottom-nav" aria-label="Primary mobile">
-        {LINKS.filter((link) => !link.desktopOnly).map(({ id, label, Icon }) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            onClick={go(id)}
-            className={`bottom-link${mobileActive === id ? " is-active" : ""}`}
-            aria-current={mobileActive === id ? "true" : undefined}
-          >
-            <Icon />
-            <span>{label}</span>
+        <div className="nav-actions">
+          <a href="#contact" onClick={go("contact")} className="btn btn-primary btn-sm nav-cta">
+            Contact
           </a>
-        ))}
+          <ThemeToggle />
+          <button
+            type="button"
+            className={`nav-toggle${open ? " is-open" : ""}`}
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
+      </div>
+
+      <nav id="mobile-menu" className={`nav-menu${open ? " is-open" : ""}`} aria-label="Mobile">
+        <div className="wrap">
+          {LINKS.map(({ id, label }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              onClick={go(id)}
+              className={`nav-menu-link${active === id ? " is-active" : ""}`}
+              tabIndex={open ? 0 : -1}
+            >
+              {label}
+            </a>
+          ))}
+          <a
+            href="#contact"
+            onClick={go("contact")}
+            className="btn btn-primary nav-menu-cta"
+            tabIndex={open ? 0 : -1}
+          >
+            Contact
+          </a>
+        </div>
       </nav>
-    </>
+    </header>
   );
 }
 

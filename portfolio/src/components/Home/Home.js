@@ -1,134 +1,108 @@
-import React from "react";
-import { Container, Row, Col } from "react-bootstrap";
-import Home2 from "./Home2";
-import Type from "./Type";
-import Mascot from "./Mascot";
-import Marquee from "../fx/Marquee";
+import React, { useRef } from "react";
+import { FiArrowRight } from "react-icons/fi";
 import Reveal from "../fx/Reveal";
-import { openInquiryModal } from "../FloatingInquiry";
+import myImg from "../../Assets/myImg.jpeg";
 import { scrollToSection } from "../../utils/nav";
 
-const SKILL_TAPE = [
-  "JavaScript",
-  "TypeScript",
+const STACK = [
+  "NestJS",
   "Node.js",
-  "React",
-  "Java",
+  "TypeScript",
   "Python",
+  "Java",
   "AWS",
   "Kubernetes",
-  "AI-Augmented",
-  "Distributed Systems",
+  "MongoDB",
+  "PostgreSQL",
 ];
 
-const PROMISE_TAPE = [
-  "Fast delivery",
-  "Top-quality code",
-  "Fair pricing",
-  "No middlemen",
-  "No corporate overhead",
-  "Direct collaboration",
+const FACTS = [
+  { label: "Currently", value: "Cloud Developer at BMW Techworks" },
+  { label: "Focus", value: "Backend, cloud and distributed systems" },
+  { label: "Certified", value: "AWS Cloud Practitioner" },
 ];
-
-function WiggleText({ text }) {
-  return (
-    <span aria-hidden="true">
-      {text.split("").map((char, i) =>
-        char === " " ? (
-          <span key={i} className="wiggle-gap" />
-        ) : (
-          <span key={i} className="wiggle-letter" style={{ "--i": i }}>
-            {char}
-          </span>
-        )
-      )}
-    </span>
-  );
-}
 
 function Home() {
+  const hero = useRef(null);
+
+  // Soft light that follows the pointer; skipped on touch devices.
+  const onPointerMove = (event) => {
+    if (event.pointerType !== "mouse" || !hero.current) return;
+    const rect = hero.current.getBoundingClientRect();
+    hero.current.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+    hero.current.style.setProperty("--my", `${event.clientY - rect.top}px`);
+  };
+
   return (
-    <section>
-      <Container fluid className="home-section">
-        <Container className="home-content">
-          <Row className="align-items-center">
-            <Col lg={7} className="home-header">
-              <Reveal className="hero-badges">
-                <span className="hero-badge hero-badge-live">
-                  <i className="pulse-dot" /> Taking on new projects
-                </span>
-                <span className="home-eyebrow">Modern Software Engineer</span>
-              </Reveal>
+    <div className="hero" ref={hero} onPointerMove={onPointerMove}>
+      <div className="wrap hero-inner">
+        <div className="hero-copy">
+          <Reveal>
+            <p className="status">
+              <span className="status-dot" aria-hidden="true" />
+              Available for new projects
+            </p>
+          </Reveal>
 
-              <Reveal delay={80}>
-                <h1 className="heading">
-                  High-Quality <span className="hl hl-yellow">Software</span> Delivery at{" "}
-                  <span className="hl hl-pink">Speed</span> ⚡
-                </h1>
-              </Reveal>
+          <Reveal delay={60}>
+            <h1>
+              <span className="nowrap">Production-grade</span> software,{" "}
+              <span className="text-accent">delivered fast.</span>
+            </h1>
+          </Reveal>
 
-              <Reveal delay={160}>
-                <h2 className="heading-name" aria-label="I'm Shivam Sharma">
-                  <span aria-hidden="true">I'm </span>
-                  <strong className="main-name">
-                    <WiggleText text="Shivam Sharma" />
-                  </strong>
-                  <span className="wave" aria-hidden="true">
-                    {" "}
-                    👋
-                  </span>
-                </h2>
-              </Reveal>
+          <Reveal delay={120}>
+            <p className="hero-lead">
+              I'm Shivam Sharma, a software engineer building cloud-native backends and platforms.
+              I pair specialist engineering with AI-assisted workflows, so projects ship quickly,
+              hold up in production, and cost less than a traditional agency.
+            </p>
+          </Reveal>
 
-              <Reveal delay={240}>
-                <p className="hero-subtext">
-                  I design and build production-grade software platforms using modern
-                  engineering practices and AI-augmented development. Rapid iterations,
-                  architectural excellence, and measurable outcomes—without corporate overhead.
-                </p>
-              </Reveal>
+          <Reveal delay={180} className="hero-actions">
+            <button type="button" className="btn btn-primary" onClick={() => scrollToSection("contact")}>
+              Start a conversation <FiArrowRight aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => scrollToSection("experience")}
+            >
+              View experience
+            </button>
+          </Reveal>
 
-              <Reveal delay={320} className="hero-type-wrap">
-                <span className="hero-type-prompt" aria-hidden="true">
-                  $
-                </span>
-                <Type />
-              </Reveal>
+          <Reveal delay={240}>
+            <dl className="facts">
+              {FACTS.map((fact) => (
+                <div key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        </div>
 
-              <Reveal delay={400} className="hero-cta-row">
-                <button
-                  type="button"
-                  className="comic-btn comic-btn-yellow"
-                  onClick={() => scrollToSection("expertise")}
-                >
-                  View Expertise →
-                </button>
-                <button
-                  type="button"
-                  className="comic-btn comic-btn-pink"
-                  onClick={openInquiryModal}
-                >
-                  Raise Inquiry 💌
-                </button>
-              </Reveal>
-            </Col>
+        <Reveal delay={120} className="hero-portrait">
+          <figure>
+            <img src={myImg} alt="Portrait of Shivam Sharma" />
+            <figcaption>
+              <span>Pune, India</span>
+              <span>Open to remote engagements</span>
+            </figcaption>
+          </figure>
+        </Reveal>
+      </div>
 
-            <Col lg={5} className="hero-art">
-              <Mascot />
-            </Col>
-          </Row>
-
-          <div className="scroll-cue" aria-hidden="true">
-            <span>scroll for the plot</span>
-            <i>↓</i>
-          </div>
-        </Container>
-      </Container>
-
-      <Marquee items={SKILL_TAPE} />
-      <Home2 />
-      <Marquee items={PROMISE_TAPE} reverse tone="pink" />
-    </section>
+      <div className="wrap">
+        <ul className="hero-stack" aria-label="Core stack">
+          {STACK.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 

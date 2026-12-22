@@ -4,6 +4,7 @@ import QueryForm from './components/QueryForm';
 import Blogs from './components/Blogs/Blogs';
 import Moments from './components/Moments/Moments';
 import Journey from './components/About/Journey';
+import { advanceSlots, initialSlots } from './utils/slots';
 import { getBlogBootstrap, getBlogBySlug, postQuery } from './services/api';
 
 jest.mock('./components/Blogs/Comments', () => () => <div>Comments</div>);
@@ -102,34 +103,40 @@ test('journey lists every stop in order and marks BMW as the current one', () =>
   render(<Journey />);
 
   const orgs = screen.getAllByRole('heading', { level: 3 }).map((el) => el.textContent);
-  expect(orgs.slice(0, 4)).toEqual([
+  expect(orgs).toEqual([
     'Jaypee University of Engineering and Technology',
     'alphastream.ai',
     'Mercedes-Benz Research and Development India',
     'BMW Techworks India',
   ]);
-  expect(screen.getAllByText(/you are here/i)).toHaveLength(1);
+  expect(screen.getAllByText('Current')).toHaveLength(1);
   expect(screen.getByText(/May 2025 – Present/)).toBeInTheDocument();
 });
 
-test('moments cards never show the same photo twice and keep each photo\'s own caption', () => {
+test('journey details open and close from the toggle', () => {
+  render(<Journey />);
+
+  const toggles = screen.getAllByRole('button', { name: /details/i });
+  expect(toggles[0]).toHaveAttribute('aria-expanded', 'false');
+  expect(toggles[3]).toHaveAttribute('aria-expanded', 'true');
+
+  fireEvent.click(toggles[0]);
+  expect(toggles[0]).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('moments renders a photo card with its own caption', () => {
   render(<Moments />);
 
-  const shownPhotos = () =>
-    Array.from(document.querySelectorAll('.pc-img.is-in')).map((img) => img.getAttribute('src'));
+  expect(screen.getByRole('button', { name: /show another photo/i })).toBeInTheDocument();
+  expect(screen.getByText('At work')).toBeInTheDocument();
+});
 
-  const before = shownPhotos();
-  expect(before.length).toBeGreaterThan(1);
-  expect(new Set(before).size).toBe(before.length);
-
-  const cards = screen.getAllByRole('button', { name: /tap to change the photo/i });
-  expect(cards[0]).toHaveTextContent(/mid-thought/i);
-
-  fireEvent.click(cards[0]);
-
-  const after = shownPhotos();
-  expect(new Set(after).size).toBe(after.length);
-  expect(after).not.toEqual(before);
-  expect(cards[0]).not.toHaveTextContent(/mid-thought/i);
-  expect(cards[0]).toHaveTextContent(/natural habitat/i);
+test('photo cards never show the same photo twice, whatever the photo count', () => {
+  [3, 4, 7].forEach((photoCount) => {
+    let state = initialSlots(photoCount, 3);
+    for (let i = 0; i < 200; i += 1) {
+      state = advanceSlots(state, i % 3, photoCount);
+      expect(new Set(state.slots).size).toBe(state.slots.length);
+    }
+  });
 });

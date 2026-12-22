@@ -2,8 +2,6 @@
 export const journeyStops = [
   {
     id: "juet",
-    icon: "🎓",
-    color: "var(--green)",
     period: "2018 – 2022",
     org: "Jaypee University of Engineering and Technology",
     role: "B.Tech, Computer Science and Engineering",
@@ -14,8 +12,6 @@ export const journeyStops = [
   },
   {
     id: "alphastream",
-    icon: "🌱",
-    color: "var(--blue)",
     period: "Feb 2022 – Apr 2023",
     org: "alphastream.ai",
     role: "Member of Technical Staff 1",
@@ -31,8 +27,6 @@ export const journeyStops = [
   },
   {
     id: "mercedes",
-    icon: "🛠️",
-    color: "var(--orange)",
     period: "Apr 2023 – May 2025",
     org: "Mercedes-Benz Research and Development India",
     role: "Full Stack Engineer (Technical Consultant)",
@@ -65,8 +59,6 @@ export const journeyStops = [
   },
   {
     id: "bmw",
-    icon: "🚀",
-    color: "var(--pink)",
     period: "May 2025 – Present",
     org: "BMW Techworks India",
     role: "Cloud Developer, Senior Associate",

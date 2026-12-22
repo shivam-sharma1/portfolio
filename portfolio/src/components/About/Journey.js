@@ -1,64 +1,83 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { FiChevronDown } from "react-icons/fi";
 import Reveal from "../fx/Reveal";
 import { journeyStops } from "../../data/journey";
-import { openInquiryModal } from "../FloatingInquiry";
 
 function Stop({ stop }) {
+  const [open, setOpen] = useState(Boolean(stop.current));
+  const panelId = `tl-details-${stop.id}`;
+
   return (
-    <Reveal as="li" className={`jr-stop${stop.current ? " is-current" : ""}`}>
-      <span className="jr-node" style={{ "--c": stop.color }} aria-hidden="true">
-        {stop.icon}
-      </span>
+    <Reveal as="li" className={`tl-item${stop.current ? " is-current" : ""}`}>
+      <div className="tl-meta">
+        <span className="tl-period">{stop.period}</span>
+        <span className="tl-place">{stop.place}</span>
+      </div>
 
-      <article className="jr-card" style={{ "--c": stop.color }}>
-        {stop.current && <span className="jr-here">📍 You are here</span>}
+      <span className="tl-node" aria-hidden="true" />
 
-        <header className="jr-head">
-          <span className="jr-period">{stop.period}</span>
-          <h3>{stop.org}</h3>
-          <p className="jr-role">
-            {stop.role} · {stop.place}
-          </p>
+      <article className="tl-card">
+        <header>
+          <div className="tl-title">
+            <h3>{stop.org}</h3>
+            {stop.current && <span className="badge">Current</span>}
+          </div>
+          <p className="tl-role">{stop.role}</p>
         </header>
 
-        <p className="jr-story">{stop.story}</p>
+        <p className="tl-story">{stop.story}</p>
 
-        {stop.projects ? (
-          stop.projects.map((project) => (
-            <div className="jr-project" key={project.name}>
-              <span className="jr-project-name">{project.name}</span>
+        <div className={`tl-details${open ? " is-open" : ""}`} id={panelId}>
+          <div className="tl-details-inner" aria-hidden={!open} inert={open ? undefined : ""}>
+            {stop.projects ? (
+              stop.projects.map((project) => (
+                <div className="tl-project" key={project.name}>
+                  <h4>{project.name}</h4>
+                  <ul>
+                    {project.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            ) : (
               <ul>
-                {project.points.map((point) => (
+                {stop.points.map((point) => (
                   <li key={point}>{point}</li>
                 ))}
               </ul>
-            </div>
-          ))
-        ) : (
-          <ul className="jr-points">
-            {stop.points.map((point) => (
-              <li key={point}>{point}</li>
+            )}
+          </div>
+        </div>
+
+        {stop.tags.length > 0 && (
+          <ul className="tags" aria-label="Technologies">
+            {stop.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
             ))}
           </ul>
         )}
 
-        {stop.tags.length > 0 && (
-          <div className="jr-tags">
-            {stop.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
-        )}
+        <button
+          type="button"
+          className="tl-toggle"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls={panelId}
+        >
+          {open ? "Hide details" : "Show details"}
+          <FiChevronDown aria-hidden="true" />
+        </button>
       </article>
     </Reveal>
   );
 }
 
 function Journey() {
-  const road = useRef(null);
+  const list = useRef(null);
 
   useEffect(() => {
-    const node = road.current;
+    const node = list.current;
     const reduced =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
@@ -88,44 +107,14 @@ function Journey() {
   }, []);
 
   return (
-    <div className="journey">
-      <Reveal>
-        <h2 className="project-heading">
-          My <strong className="purple">Journey</strong>
-        </h2>
-        <p className="journey-intro">
-          From campus to production: where I've been, and where I am right now.{" "}
-          <span className="handwritten">scroll to ride the road ↓</span>
-        </p>
-      </Reveal>
-
-      <div className="jr-road" ref={road}>
-        <span className="jr-fill" aria-hidden="true" />
-        <span className="jr-traveler" aria-hidden="true">
-          SS
-        </span>
-
-        <ol className="jr-list">
-          {journeyStops.map((stop) => (
-            <Stop key={stop.id} stop={stop} />
-          ))}
-
-          <Reveal as="li" className="jr-stop jr-end">
-            <span className="jr-node" style={{ "--c": "var(--yellow)" }} aria-hidden="true">
-              🎯
-            </span>
-            <article className="jr-card jr-card-end" style={{ "--c": "var(--yellow)" }}>
-              <span className="jr-period">Next stop</span>
-              <h3>Your project?</h3>
-              <p className="jr-story">The road continues. Let's build the next chapter together.</p>
-              <button type="button" className="comic-btn comic-btn-pink" onClick={openInquiryModal}>
-                Let's talk 💌
-              </button>
-            </article>
-          </Reveal>
-        </ol>
-      </div>
-    </div>
+    <ol className="tl" ref={list}>
+      <span className="tl-rail" aria-hidden="true">
+        <span className="tl-fill" />
+      </span>
+      {journeyStops.map((stop) => (
+        <Stop key={stop.id} stop={stop} />
+      ))}
+    </ol>
   );
 }
 

@@ -1,29 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Container } from "react-bootstrap";
 import Reveal from "../fx/Reveal";
 import meImg from "../../Assets/myImg.jpeg";
-import deskImg from "../../Assets/about.png";
 import { photoCaptions } from "../../data/photoCaptions";
+import { advanceSlots, initialSlots } from "../../utils/slots";
 
-const FALLBACK_PHOTOS = [
-  { src: meImg, captions: ["That's me, mid-thought 😎", "Pretending to look busy"] },
-  { src: deskImg, captions: ["My natural habitat 💻"] },
-];
-
-const TICKER = [
-  "debugging life 🐛",
-  "chasing good coffee ☕",
-  "collecting small wins 🏆",
-  "shipping & sightseeing 🌍",
-];
-
-const CARDS = [
-  { variant: "flip", tilt: "-3deg", color: "var(--yellow)" },
-  { variant: "slide", tilt: "2deg", color: "var(--pink)" },
-  { variant: "zoom", tilt: "-2deg", color: "var(--blue)" },
-];
-
-const ADVANCE_EVERY = 1900;
+const FALLBACK_PHOTOS = [{ src: meImg, captions: ["At work"] }];
+const MAX_CARDS = 3;
+const ADVANCE_EVERY = 3200;
 
 // A descriptive file name like "hiking-in-himachal.jpg" is its own caption; camera names are not.
 const nameCaption = (name) =>
@@ -48,105 +31,59 @@ const loadGallery = () => {
 };
 
 const GALLERY = loadGallery();
-const USING_PLACEHOLDERS = GALLERY.length === 0;
-const PHOTOS = USING_PLACEHOLDERS ? FALLBACK_PHOTOS : GALLERY;
-const CARD_COUNT = Math.min(CARDS.length, PHOTOS.length);
-
-const initialState = () => ({
-  slots: Array.from({ length: CARD_COUNT }, (_, i) => i),
-  prev: Array(CARD_COUNT).fill(null),
-  steps: Array(CARD_COUNT).fill(0),
-  shows: PHOTOS.map(() => 0),
-});
+const PHOTOS = GALLERY.length ? GALLERY : FALLBACK_PHOTOS;
+const CARD_COUNT = Math.min(MAX_CARDS, PHOTOS.length);
+const pad = (n) => String(n).padStart(2, "0");
 
 function PhotoCard({ card, photoIndex, prevIndex, step, shows, onAdvance, onSettled }) {
-  const { variant, tilt, color } = CARDS[card];
   const photo = PHOTOS[photoIndex];
   const caption = photo.captions.length ? photo.captions[shows % photo.captions.length] : "";
 
   return (
-    <Reveal variant="pop" delay={card * 120} className="pc-wrap">
+    <Reveal as="figure" className="photo" delay={card * 100}>
       <button
         type="button"
-        className={`pc pc-${variant}`}
-        style={{ "--rot": tilt, "--c": color }}
+        className="photo-frame"
         onClick={() => onAdvance(card)}
-        aria-label={`Photo card ${card + 1}. Tap to change the photo.`}
+        aria-label={`Photo ${card + 1}. Show another photo.`}
       >
-        <span className="tape tape-center" />
-        <span className="pc-frame">
-          {prevIndex !== null && (
-            <img
-              key={`out-${step}`}
-              className="pc-img is-out"
-              src={PHOTOS[prevIndex].src}
-              alt=""
-              draggable={false}
-              onAnimationEnd={() => onSettled(card)}
-            />
-          )}
+        {prevIndex !== null && (
           <img
-            key={`in-${step}`}
-            className="pc-img is-in"
-            src={photo.src}
+            key={`out-${step}`}
+            className="photo-img is-out"
+            src={PHOTOS[prevIndex].src}
             alt=""
             draggable={false}
+            onAnimationEnd={() => onSettled(card)}
           />
-        </span>
-        <span className="pc-caption" key={`${step}-${caption}`}>
+        )}
+        <img
+          key={`in-${step}`}
+          className="photo-img is-in"
+          src={photo.src}
+          alt=""
+          draggable={false}
+        />
+      </button>
+      <figcaption>
+        <span className="photo-caption" key={`${step}-${caption}`}>
           {caption}
         </span>
-      </button>
+        <span className="photo-count">
+          {pad(photoIndex + 1)} / {pad(PHOTOS.length)}
+        </span>
+      </figcaption>
     </Reveal>
   );
 }
 
 function Moments() {
-  const [state, setState] = useState(initialState);
-  const [tickerIndex, setTickerIndex] = useState(0);
+  const [state, setState] = useState(() => initialSlots(PHOTOS.length, CARD_COUNT));
+  const paused = useRef(false);
   const turn = useRef(0);
 
-  // Photos only ever move to a free photo, or swap between two cards, so no photo shows twice.
   const advance = useCallback((card) => {
-    setState((s) => {
-      const slots = [...s.slots];
-      const prev = [...s.prev];
-      const steps = [...s.steps];
-      const shows = [...s.shows];
-      const current = slots[card];
-
-      let free = null;
-      for (let k = 1; k < PHOTOS.length; k += 1) {
-        const candidate = (current + k) % PHOTOS.length;
-        if (!slots.includes(candidate)) {
-          free = candidate;
-          break;
-        }
-      }
-
-      if (free !== null) {
-        slots[card] = free;
-        prev[card] = current;
-        steps[card] += 1;
-        shows[free] += 1;
-      } else if (CARD_COUNT > 1) {
-        const other = (card + 1) % CARD_COUNT;
-        const a = slots[card];
-        const b = slots[other];
-        slots[card] = b;
-        slots[other] = a;
-        prev[card] = a;
-        prev[other] = b;
-        steps[card] += 1;
-        steps[other] += 1;
-        shows[a] += 1;
-        shows[b] += 1;
-      } else {
-        steps[card] += 1;
-        shows[current] += 1;
-      }
-      return { slots, prev, steps, shows };
-    });
+    setState((s) => advanceSlots(s, card, PHOTOS.length));
   }, []);
 
   const settle = useCallback((card) => {
@@ -154,57 +91,43 @@ function Moments() {
   }, []);
 
   useEffect(() => {
+    const reduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || PHOTOS.length < 2) return undefined;
+
     const timer = window.setInterval(() => {
+      if (paused.current) return;
       advance(turn.current % CARD_COUNT);
       turn.current += 1;
     }, ADVANCE_EVERY);
     return () => window.clearInterval(timer);
   }, [advance]);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setTickerIndex((i) => (i + 1) % TICKER.length), 2600);
-    return () => window.clearInterval(timer);
-  }, []);
+  const pause = (value) => () => {
+    paused.current = value;
+  };
 
   return (
-    <Container fluid className="moments-section">
-      <Container>
-        <Reveal>
-          <h2 className="project-heading">
-            Life outside the <strong className="purple">IDE</strong>
-          </h2>
-        </Reveal>
-        <Reveal delay={80} className="moments-ticker">
-          <span className="handwritten">currently:</span>
-          <span className="moments-ticker-text" key={tickerIndex}>
-            {TICKER[tickerIndex]}
-          </span>
-        </Reveal>
-
-        <div className="pc-grid">
-          {state.slots.map((photoIndex, card) => (
-            <PhotoCard
-              key={CARDS[card].variant}
-              card={card}
-              photoIndex={photoIndex}
-              prevIndex={state.prev[card]}
-              step={state.steps[card]}
-              shows={state.shows[photoIndex]}
-              onAdvance={advance}
-              onSettled={settle}
-            />
-          ))}
-        </div>
-
-        <p className="handwritten moments-hint">tap a card to change its photo ↑</p>
-        {process.env.NODE_ENV !== "production" && USING_PLACEHOLDERS && (
-          <p className="collage-dev-hint">
-            Dev hint: drop photos or GIFs into src/Assets/Gallery and add their captions in
-            src/data/photoCaptions.js, keyed by file name without the extension.
-          </p>
-        )}
-      </Container>
-    </Container>
+    <div
+      className="photos"
+      onPointerEnter={pause(true)}
+      onPointerLeave={pause(false)}
+      onFocus={pause(true)}
+      onBlur={pause(false)}
+    >
+      {state.slots.map((photoIndex, card) => (
+        <PhotoCard
+          key={card}
+          card={card}
+          photoIndex={photoIndex}
+          prevIndex={state.prev[card]}
+          step={state.steps[card]}
+          shows={state.shows[photoIndex]}
+          onAdvance={advance}
+          onSettled={settle}
+        />
+      ))}
+    </div>
   );
 }
 

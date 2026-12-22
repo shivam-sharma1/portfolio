@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 
-export const SECTION_IDS = ["home", "about", "moments", "expertise", "resume", "blogs"];
+export const SECTION_IDS = [
+  "home",
+  "about",
+  "experience",
+  "expertise",
+  "moments",
+  "resume",
+  "blogs",
+  "contact",
+];
 
 export const scrollToSection = (id) => {
   const el = document.getElementById(id);

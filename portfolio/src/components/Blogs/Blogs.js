@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Container, Row, Col } from "react-bootstrap";
 import BlogSidebar from "./BlogSidebar";
 import BlogContent from "./BlogContent";
 import { getBlogBootstrap, getBlogBySlug } from "../../services/api";
@@ -37,7 +36,7 @@ function Blogs() {
           blogCacheRef.current = {};
         }
       })
-      .catch(() => active && setError("Could not load blogs."))
+      .catch(() => active && setError("Articles are temporarily unavailable. Please check back soon."))
       .finally(() => active && setLoading(false));
 
     return () => {
@@ -86,66 +85,40 @@ function Blogs() {
   const hasBlogs = Object.keys(categories).length > 0;
 
   const renderInitialSkeleton = () => (
-    <Row className="blog-layout blog-layout-loading" aria-label="Loading blogs">
-      <Col md={3} className="blog-sidebar-col">
-        <div className="blog-sidebar blog-skeleton-card">
-          <div className="blog-skeleton-line blog-skeleton-heading" />
-          <div className="blog-skeleton-line blog-skeleton-subheading" />
-          <div className="blog-skeleton-line" />
-          <div className="blog-skeleton-line blog-skeleton-line-short" />
-          <div className="blog-skeleton-line blog-skeleton-subheading" />
-          <div className="blog-skeleton-line" />
-        </div>
-      </Col>
-      <Col md={9} className="blog-content-col">
-        <div className="blog-content blog-skeleton-card">
-          <div className="blog-skeleton-line blog-skeleton-chip" />
-          <div className="blog-skeleton-line blog-skeleton-title" />
-          <div className="blog-skeleton-line blog-skeleton-meta" />
-          <div className="blog-skeleton-block" />
-          <div className="blog-skeleton-line" />
-          <div className="blog-skeleton-line blog-skeleton-line-short" />
-        </div>
-      </Col>
-    </Row>
+    <div className="blog-layout" aria-label="Loading blogs">
+      <div className="blog-sidebar skeleton-card">
+        <div className="skeleton-line skeleton-heading" />
+        <div className="skeleton-line skeleton-wide" />
+        <div className="skeleton-line" />
+        <div className="skeleton-line skeleton-short" />
+        <div className="skeleton-line skeleton-wide" />
+        <div className="skeleton-line" />
+      </div>
+      <div className="blog-content skeleton-card">
+        <div className="skeleton-line skeleton-chip" />
+        <div className="skeleton-line skeleton-title" />
+        <div className="skeleton-line skeleton-meta" />
+        <div className="skeleton-block" />
+        <div className="skeleton-line" />
+        <div className="skeleton-line skeleton-short" />
+      </div>
+    </div>
   );
 
   return (
-    <Container fluid className="blog-section">
-      <Container>
-        <h2 className="project-heading">
-          My <strong className="purple">Blogs</strong>
-        </h2>
-        <p className="blog-tagline">Thoughts on science, technology and more.</p>
+    <div className="blogs">
+      {error && !loading && <p className="notice">{error}</p>}
+      {loading && !error && renderInitialSkeleton()}
 
-        {error && !loading && <p className="blog-tagline">{error}</p>}
-        {loading && !error && renderInitialSkeleton()}
+      {!loading && !error && !hasBlogs && <p className="notice">No blogs published yet.</p>}
 
-        {!loading && !error && !hasBlogs && (
-          <p className="blog-tagline">No blogs published yet.</p>
-        )}
-
-        {!loading && hasBlogs && (
-          <Row className="blog-layout">
-            <Col md={3} className="blog-sidebar-col">
-              <BlogSidebar
-                categories={categories}
-                activeSlug={activeSlug}
-                onSelect={setActiveSlug}
-              />
-            </Col>
-            <Col md={9} className="blog-content-col">
-              <BlogContent
-                slug={activeSlug}
-                blog={activeBlog}
-                loading={loadingBlog}
-                error={error}
-              />
-            </Col>
-          </Row>
-        )}
-      </Container>
-    </Container>
+      {!loading && hasBlogs && (
+        <div className="blog-layout">
+          <BlogSidebar categories={categories} activeSlug={activeSlug} onSelect={setActiveSlug} />
+          <BlogContent slug={activeSlug} blog={activeBlog} loading={loadingBlog} error={error} />
+        </div>
+      )}
+    </div>
   );
 }
 

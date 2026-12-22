@@ -1,15 +1,12 @@
 import React, { useState } from "react";
-import { Container, Row, Col } from "react-bootstrap";
 import Select from "react-select";
 import { postQuery } from "../services/api";
 import { countryPhoneOptions } from "../data/countryPhoneOptions";
-import { fireConfetti } from "../utils/fx";
 
 /**
- * Project inquiry form used in the floating inquiry modal.
- * Submissions (name, email, message) are stored in the database.
+ * Project inquiry form. Submissions (name, email, message) are stored in the database.
  */
-function QueryForm({ embedded = false, onSubmitted }) {
+function QueryForm({ onSubmitted }) {
   const currencyOptions = {
     USD: [
       { value: "Under $5,000", label: "Under $5,000" },
@@ -126,7 +123,6 @@ function QueryForm({ embedded = false, onSubmitted }) {
         message: "",
       });
       setStatus({ type: "success", text: "Thanks! Your message has been sent." });
-      fireConfetti(90);
       if (onSubmitted) {
         onSubmitted();
       }
@@ -141,16 +137,8 @@ function QueryForm({ embedded = false, onSubmitted }) {
 
   const formBody = (
     <>
-      <div className={embedded ? "query-panel-header" : undefined}>
-        <h2 className="query-heading">
-          Project <strong className="purple">Inquiry</strong>
-        </h2>
-        <p className="query-subheading">
-          Share project scope, timeline, and technical context.
-        </p>
-      </div>
-      <Row className="justify-content-center">
-        <Col md={embedded ? 12 : 7}>
+      <div>
+        <div>
             <form className="query-form" onSubmit={handleSubmit}>
               <div className="query-form-row">
                 <input
@@ -287,20 +275,12 @@ function QueryForm({ embedded = false, onSubmitted }) {
                 {submitting ? "Sending..." : "Send Message"}
               </button>
             </form>
-        </Col>
-      </Row>
+        </div>
+      </div>
     </>
   );
 
-  if (embedded) {
-    return <div className="query-panel">{formBody}</div>;
-  }
-
-  return (
-    <Container fluid className="query-section" id="contact">
-      <Container>{formBody}</Container>
-    </Container>
-  );
+  return formBody;
 }
 
 export default QueryForm;

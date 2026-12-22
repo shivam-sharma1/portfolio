@@ -1,23 +1,19 @@
-import React, { useState, useEffect } from "react";
-import Preloader from "./components/Pre";
+import React, { useEffect } from "react";
 import Navbar from "./components/Navbar";
+import Section from "./components/Section";
 import Home from "./components/Home/Home";
 import About from "./components/About/About";
-import Moments from "./components/Moments/Moments";
-import Blogs from "./components/Blogs/Blogs";
-import Footer from "./components/Footer";
-import Resume from "./components/Resume/ResumeNew";
+import Journey from "./components/About/Journey";
 import Expertise from "./components/Services/Services";
-import FloatingInquiry from "./components/FloatingInquiry";
-import Doodles from "./components/fx/Doodles";
-import FxLayer from "./components/fx/FxLayer";
+import Moments from "./components/Moments/Moments";
+import Resume from "./components/Resume/ResumeNew";
+import Blogs from "./components/Blogs/Blogs";
+import Contact from "./components/Contact";
+import Footer from "./components/Footer";
 import ScrollProgress from "./components/fx/ScrollProgress";
-import Chapter from "./components/fx/Chapter";
 import LazySection from "./components/fx/LazySection";
 import { scrollToSection } from "./utils/nav";
-import "bootstrap/dist/css/bootstrap.min.css";
 import "./style.css";
-import "./App.css";
 
 // Old tab URLs (#/about etc.) still land on the matching section.
 const LEGACY_HASHES = {
@@ -30,65 +26,99 @@ const LEGACY_HASHES = {
 };
 
 function App() {
-  const [load, updateLoad] = useState(true);
-
   useEffect(() => {
-    const timer = setTimeout(() => {
-      updateLoad(false);
-      const target = LEGACY_HASHES[window.location.hash.slice(1)];
-      if (target) window.setTimeout(() => scrollToSection(target), 100);
-    }, 1200);
-
-    return () => clearTimeout(timer);
+    const target = LEGACY_HASHES[window.location.hash.slice(1)];
+    if (target) window.setTimeout(() => scrollToSection(target), 150);
   }, []);
 
   return (
     <>
-      <Preloader load={load} />
-      <div className="App" id={load ? "no-scroll" : "scroll"}>
-        <Doodles />
-        <ScrollProgress />
-        <Navbar />
+      <ScrollProgress />
+      <Navbar />
 
-        <main>
-          <section id="home">
-            <Home />
-          </section>
+      <main>
+        <section id="home">
+          <Home />
+        </section>
 
-          <section id="about">
-            <Chapter num="01" label="About me" emoji="🧑‍💻" />
-            <About />
-          </section>
+        <Section
+          id="about"
+          index="01"
+          label="About"
+          title="Specialist engineering, without the agency overhead"
+          lede="A senior engineer working directly with you: fast delivery, production-grade quality, fair pricing."
+        >
+          <About />
+        </Section>
 
-          <section id="moments">
-            <Chapter num="02" label="Moments" emoji="📸" />
-            <Moments />
-          </section>
+        <Section
+          id="experience"
+          index="02"
+          label="Experience"
+          title="Where I've worked"
+          lede="From university to production systems at BMW Techworks, in the order it happened."
+          alt
+        >
+          <Journey />
+        </Section>
 
-          <section id="expertise">
-            <Chapter num="03" label="Expertise" emoji="🛠️" />
-            <Expertise />
-          </section>
+        <Section
+          id="expertise"
+          index="03"
+          label="Expertise"
+          title="What I can build for you"
+          lede="Direct engagement with a specialist: rapid delivery, a modern stack, and competitive cost."
+        >
+          <Expertise />
+        </Section>
 
-          <section id="resume">
-            <Chapter num="04" label="Resume" emoji="📄" />
-            <LazySection minHeight={700}>
-              <Resume />
-            </LazySection>
-          </section>
+        <Section
+          id="moments"
+          index="04"
+          label="Beyond work"
+          title="Away from the keyboard"
+          lede="A few moments from outside the editor."
+          alt
+        >
+          <Moments />
+        </Section>
 
-          <section id="blogs">
-            <Chapter num="05" label="Blogs" emoji="✍️" />
-            <LazySection minHeight={600}>
-              <Blogs />
-            </LazySection>
-          </section>
-        </main>
+        <Section
+          id="resume"
+          index="05"
+          label="Résumé"
+          title="Professional background"
+          lede="A consolidated view of experience, technical background and delivery-focused work."
+        >
+          <LazySection minHeight={640}>
+            <Resume />
+          </LazySection>
+        </Section>
 
-        <FloatingInquiry />
-        <Footer />
-        <FxLayer />
-      </div>
+        <Section
+          id="blogs"
+          index="06"
+          label="Writing"
+          title="Notes and articles"
+          lede="Thoughts on science, technology and more."
+          alt
+        >
+          <LazySection minHeight={480}>
+            <Blogs />
+          </LazySection>
+        </Section>
+
+        <Section
+          id="contact"
+          index="07"
+          label="Contact"
+          title="Let's discuss your project"
+        >
+          <Contact />
+        </Section>
+      </main>
+
+      <Footer />
     </>
   );
 }
