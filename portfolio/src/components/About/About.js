@@ -11,7 +11,7 @@ const GLANCE = [
   { label: "Certification", value: "AWS Certified Cloud Practitioner" },
   { label: "Core languages", value: "Python, JavaScript and TypeScript, Java" },
 ];
-
+//Test commit
 const PRINCIPLES = [
   {
     Icon: FiZap,
